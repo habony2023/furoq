@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14284B">
+<meta name="description" content="حاسبة فروق الأسعار لعقود التشييد — تعمل بدون إنترنت">
+<title>فروق الأسعار</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--navy:#14284B;--navy2:#1E3A66;--navy3:#2F4C7A;--gold:#C9A227;--gold2:#E8C45A;--ink:#14284B;--bg:#F3F5F9;--card:#FFFFFF;--line:#DCE2EC;--soft:#5B6B85;--ok:#1E7B4F;--bad:#B3261E;--warn:#8A5A00;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1528;--card:#132340;--ink:#EEF2F8;--line:#27406A;--soft:#A9B5CB;--ok:#5FD39A;--bad:#FF8A80;--warn:#F2C15C}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro","Arial",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+header{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--gold)}
+header h1{font-size:19px;font-weight:700;display:flex;align-items:center;gap:10px}
+header h1 .logo{width:30px;height:30px;border-radius:8px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:16px}
+header p{font-size:12.5px;color:#C3CCDD;margin-top:2px}
+main{padding:14px 14px calc(96px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card h2{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 .n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+@media (prefers-color-scheme:dark){.card h2 .n{background:var(--gold2);color:var(--navy)}}
+.hint{font-size:13px;color:var(--soft)}
+label{display:block;font-size:13px;color:var(--soft);margin:10px 0 4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+input:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+input.num{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
+@media (max-width:380px){.grid3{grid-template-columns:1fr 1fr}}
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;min-height:48px;padding:0 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.gold{background:var(--gold2);color:var(--navy)}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer}
+.check input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--gold)}
+.check b{display:block;font-size:14.5px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px;margin-top:6px}
+.seg button{flex:1;font:inherit;font-size:14px;border:0;background:transparent;color:var(--ink);border-radius:999px;min-height:40px;cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff;font-weight:700}
+.comp{border:1px dashed var(--line);border-radius:12px;padding:10px 12px 12px;margin-top:10px;position:relative}
+.comp .x{position:absolute;left:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:var(--bg);color:var(--soft);font-size:18px;cursor:pointer}
+.result{background:var(--navy);color:#fff;border:0}
+.result .big{font-size:34px;font-weight:800;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.result .unit{color:#C3CCDD;font-size:13px}
+.tag{flex:none;display:inline-block;background:var(--gold2);color:var(--navy);font-weight:800;border-radius:8px;padding:2px 10px;direction:ltr;font-size:14px}
+.tag.neg{background:#FFD8D4;color:#7A1A12}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{color:var(--soft);font-weight:600;font-size:12px}
+td.n{direction:ltr;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .muted,td .unit{font-size:11.5px}
+.result table th{color:#C3CCDD}.result table td,.result table th{border-color:#2F4C7A}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.msg{border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.msg.bad{background:#FDECEA;color:#8C1D18}.msg.warn{background:#FFF4D6;color:#6B4700}.msg.ok{background:#E4F4EC;color:#14532D}
+@media (prefers-color-scheme:dark){.msg.bad{background:#3B1512;color:#FFB4AB}.msg.warn{background:#3A2E08;color:#F2C15C}.msg.ok{background:#0F3322;color:#8BE0B4}}
+.stop{text-align:center;padding:26px 16px}.stop .big{font-size:24px;font-weight:800;margin-bottom:6px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav.tabs button{flex:1;font:inherit;font-size:11.5px;border:0;background:none;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;cursor:pointer;min-height:54px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--ink);font-weight:700;background:var(--bg)}
+nav.tabs button.on svg{color:var(--gold)}
+.rules h3{font-size:15px;margin:14px 0 6px;color:var(--ink)}
+.rules ol,.rules ul{padding-right:20px}.rules li{margin:5px 0;font-size:14px}
+.pill{display:inline-block;font-size:11.5px;border-radius:999px;padding:1px 9px;background:var(--bg);border:1px solid var(--line);color:var(--soft);margin-inline-start:4px}
+.list .it{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .it:last-child{border:0}
+.list .amt{direction:ltr;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--soft)}
+.series{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.series .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+textarea{width:100%;font:inherit;font-size:14px;direction:ltr;text-align:left;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:120px}
+details summary{cursor:pointer;font-weight:700;padding:4px 0}
+.toast{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;border:1px solid var(--gold)}
+.toast.on{opacity:1}
+@media print{header,nav.tabs,.noprint,.btn{display:none!important}main{padding:0}.screen{display:none!important}.screen.print{display:block!important}.card{break-inside:avoid;border-color:#999}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="logo">ف</span>فروق الأسعار</h1>
+  <p>لعقود التشييد — يعمل بدون إنترنت، وبياناتك محفوظة على جهازك فقط</p>
+</header>
+
+<main>
+<!-- ================= الحاسبة السريعة ================= -->
+<section class="screen on" id="s-quick">
+  <div class="card">
+    <h2><span class="n">1</span>شروط الاستحقاق</h2>
+    <p class="hint">علّم على الشرطين قبل الحساب.</p>
+    <label class="check"><input type="checkbox" id="q-c6"><span><b>مرّت 6 أشهر على فتح المظاريف الفنية</b><span class="hint">الأعمال المنفذة قبل ذلك لا تُستحق عنها فروق.</span></span></label>
+    <label class="check"><input type="checkbox" id="q-c3"><span><b>الحساب عن فترة 3 أشهر</b><span class="hint">تُحسب الفروق كل 3 أشهر.</span></span></label>
+    <label class="check"><input type="checkbox" id="q-cs"><span><b>للعنصر تشوين (محضر تشوين)</b><span class="hint">يظهر لكل مكوّن خانة رقم شهر التشوين، ويؤخذ الأقل بينه وبين رقم التنفيذ.</span></span></label>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>البند</h2>
+    <label>اسم البند (اختياري)</label>
+    <input id="q-name" placeholder="مثال: خرسانة مسلحة للأعمدة">
+    <div class="grid2">
+      <div><label>الكمية</label><input id="q-qty" class="num" inputmode="decimal" placeholder="0"></div>
+      <div><label>سعر الوحدة (ج.م)</label><input id="q-price" class="num" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <label>رقم الأساس من</label>
+    <div class="seg" id="q-base"><button data-v="bid" class="on">فتح المظاريف الفنية</button><button data-v="deal">العقد أو أمر الإسناد</button></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>المكوّنات والأوزان النسبية</h2>
+    <p class="hint">مكوّن واحد أو أكثر، مثل الحديد والأسمنت في الخرسانة المسلحة. الوزن بالنسبة المئوية.</p>
+    <div id="q-comps"></div>
+    <button class="btn ghost sm" style="margin-top:10px" id="q-add">+ مكوّن</button>
+    <p class="hint" id="q-wsum" style="margin-top:8px"></p>
+  </div>
+
+  <button class="btn gold block" id="q-calc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>احسب النتيجة</button>
+  <div id="q-out" style="margin-top:12px"></div>
+</section>
+
+<!-- ================= البند المتقدم ================= -->
+<section class="screen" id="s-item">
+  <div class="card">
+    <h2>بند في مستخلص — بالقواعد الكاملة</h2>
+    <p class="hint">يختار الرقم القياسي تلقائيًا من مكتبة الأرقام حسب البرنامج الزمني والتشوين والمقايسة. أضف السلاسل أولًا من تبويب «الأرقام».</p>
+    <label>اسم البند</label><input id="i-name" placeholder="مثال: حديد تسليح الأسقف">
+    <div class="grid2">
+      <div><label>الكمية الحالية</label><input id="i-qty" class="num" inputmode="decimal"></div>
+      <div><label>سعر الوحدة (ج.م)</label><input id="i-price" class="num" inputmode="decimal"></div>
+      <div><label>الكمية السابقة (تراكمي)</label><input id="i-prev" class="num" inputmode="decimal" placeholder="0"></div>
+      <div><label>كمية المقايسة (اختياري)</label><input id="i-boq" class="num" inputmode="decimal"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>فترة المستخلص الجاري</h2>
+    <p class="hint">من الفترة المكتوبة أعلى المستخلص (أعمال من … إلى …).</p>
+    <div class="grid2">
+      <div><label>من</label><input id="i-from" type="date"></div>
+      <div><label>إلى</label><input id="i-to" type="date"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="i-split" checked><span><b>توزيع الكمية على أيام الفترة</b><span class="hint">كل جزء يأخذ رقم شهره. لو مقفول تُحسب الكمية كلها على شهر نهاية الفترة.</span></span></label>
+  </div>
+  <div class="card">
+    <h2>البرنامج الزمني المعدّل للبند</h2>
+    <p class="hint">داخل البرنامج: رقم شهر التنفيذ (أو شهر محضر التشوين). قبله أو بعده: الأقل بين التنفيذ والتشوين وكل شهور البرنامج. اتركه فاضي لو لا يوجد.</p>
+    <div class="grid2">
+      <div><label>بداية البرنامج</label><input id="i-wfrom" type="month"></div>
+      <div><label>نهاية البرنامج</label><input id="i-wto" type="month"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="i-lag"><span><b>تأخير بسبب المقاول بلا عذر</b><span class="hint">يؤخذ الأقل مع رقم الشهر المخطط للكمية.</span></span></label>
+    <div id="i-lagbox" style="display:none"><label>الشهر المخطط</label><input id="i-planned" type="month"></div>
+  </div>
+  <div class="card">
+    <h2>المكوّنات</h2>
+    <div id="i-comps"></div>
+    <button class="btn ghost sm" style="margin-top:10px" id="i-add">+ مكوّن</button>
+  </div>
+  <div class="card">
+    <h2>الصرف والمقايسة</h2>
+    <div class="grid2">
+      <div><label>نسبة الصرف %</label><input id="i-ratio" class="num" inputmode="decimal" value="100"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="i-zero"><span><b>صفر حتى الصرف الكامل</b><span class="hint">مثل بنود الكهرباء المصروفة بنسبة 25%.</span></span></label>
+    <label class="check"><input type="checkbox" id="i-shift"><span><b>أساس مختلف لما فوق المقايسة حتى 125%</b><span class="hint">الكمية داخل المقايسة تبقى على أساسها، والزيادة وحدها على أساس جديد لكل مكوّن.</span></span></label>
+  </div>
+  <button class="btn gold block" id="i-calc"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>احسب البند</button>
+  <div id="i-out" style="margin-top:12px"></div>
+</section>
+
+<!-- ================= مكتبة الأرقام القياسية ================= -->
+<section class="screen" id="s-lib">
+  <div class="card">
+    <h2>مكتبة الأرقام القياسية</h2>
+    <p class="hint">سلسلة لكل مادة (حديد، أسمنت بورتلاندي، مواسير…) من نشرة الجهاز المركزي للتعبئة العامة والإحصاء. انسخ الأرقام من النشرة: سطر لكل شهر بالشكل <b dir="ltr">2022-11 253.4</b> أو <b dir="ltr">11/2022 253.4</b>.</p>
+    <label>اسم السلسلة</label><input id="l-name" placeholder="مثال: أسمنت بورتلاندي">
+    <label>الأرقام</label><textarea id="l-text" placeholder="2022-11 253.4&#10;2022-12 255.0"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn navy" id="l-save">حفظ السلسلة</button><button class="btn ghost" id="l-clear">تفريغ</button></div>
+    <div id="l-msg"></div>
+  </div>
+  <div id="l-list"></div>
+</section>
+
+<!-- ================= الوعاء ================= -->
+<section class="screen" id="s-wallet">
+  <div class="card">
+    <h2>وعاء فروق الأسعار</h2>
+    <p class="hint">يقارن ما يستحقه المقاول من كل مستخلص فروق بطريقة الوعاء، وبطريقة خصم 25% ثم 25% من الباقي.</p>
+    <div class="grid2">
+      <div><label>قيمة العقد (ج.م)</label><input id="w-contract" class="num" inputmode="decimal"></div>
+      <div><label>الدفعة المقدمة %</label><input id="w-adv" class="num" inputmode="decimal" value="25"></div>
+    </div>
+    <p class="hint" style="margin-top:8px">لكل مستخلص جاري: الأعمال التراكمية بدون التشوين، ورصيد التشوين القائم، وصافي مستخلص الفروق المقابل. بنفس الأساس (بالضريبة أو بدونها) في كل الأعمدة.</p>
+    <div id="w-rows"></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="w-add">+ مستخلص</button><button class="btn ghost sm" id="w-del">− آخر مستخلص</button></div>
+  </div>
+  <button class="btn gold block" id="w-calc">قارن الطريقتين</button>
+  <div id="w-out" style="margin-top:12px"></div>
+</section>
+
+<!-- ================= المزيد: السجل والقواعد ================= -->
+<section class="screen" id="s-more">
+  <div class="card">
+    <h2>السجل</h2>
+    <p class="hint">الحسابات المحفوظة، مجمّعة حسب المشروع والمستخلص.</p>
+    <div id="m-saved"></div>
+    <div class="row noprint" style="margin-top:10px"><button class="btn ghost sm" id="m-csv">تصدير Excel (CSV)</button><button class="btn ghost sm" id="m-print">طباعة / PDF</button></div>
+  </div>
+
+  <div class="card">
+    <h2>تغطية محضر التشوين</h2>
+    <p class="hint">كم م³ خرسانة يغطيها حديد المحضر فعلًا. الكمية الزائدة تُحسب على رقم التنفيذ.</p>
+    <div class="grid2">
+      <div><label>حديد المحضر (طن)</label><input id="c-ton" class="num" inputmode="decimal"></div>
+      <div><label>العنصر</label><select id="c-rate"><option value="100">نظافة / فرشة — 100 كجم/م³</option><option value="140" selected>أسقف — 140 كجم/م³</option><option value="220">أعمدة — 220 كجم/م³</option><option value="0">معدّل آخر</option></select></div>
+    </div>
+    <div id="c-custombox" style="display:none"><label>المعدّل (كجم/م³)</label><input id="c-custom" class="num" inputmode="decimal"></div>
+    <div id="c-out" class="msg ok" style="display:none"></div>
+    <p class="hint" style="margin-top:8px">المعدّلات استرشادية: استخدم معدّل التصميم الفعلي للعنصر.</p>
+  </div>
+
+  <div class="card rules" id="rules">
+    <h2>القواعد المعتمدة في الحساب</h2>
+    <p class="hint">هذه المنهجية التي يطبقها التطبيق. راجعها على نص القانون 182 لسنة 2018 ولائحته التنفيذية وعقدك والقرارات الخاصة بمشروعك قبل الاعتماد.</p>
+    <h3>1. الاستحقاق</h3>
+    <ol>
+      <li>تُستحق الفروق عن الأعمال المنفذة بعد مرور 6 أشهر على فتح المظاريف الفنية.</li>
+      <li>تُحسب كل 3 أشهر.</li>
+      <li>الفروق ملزمة للطرفين زيادةً ونقصًا، والفروق بالنقص تُخصم من المقاول.</li>
+    </ol>
+    <h3>2. المعادلة</h3>
+    <p dir="ltr" style="text-align:right"><span class="tag">Δ = Q × P × Σ wᵢ × (Iᵢ ÷ I₀ᵢ − 1)</span></p>
+    <ul>
+      <li>Q الكمية، P سعر الوحدة، w الوزن النسبي لكل مادة، I₀ رقم الأساس، I الرقم المستخدم.</li>
+      <li>رقم الأساس: شهر فتح المظاريف الفنية، أو شهر العقد أو أمر الإسناد حسب ما ينص عليه عقدك. يثبت للمشروع كله.</li>
+      <li>المواد غير الداخلة في المعادلة تبقى بسعرها (الجزء الثابت = 100% − مجموع الأوزان).</li>
+    </ul>
+    <h3>3. اختيار الرقم القياسي</h3>
+    <ol>
+      <li>المرجع هو البرنامج الزمني التعاقدي المعدّل بتواريخه المعدّلة، لا التواريخ الأصلية.</li>
+      <li>الكمية المنفذة داخل البرنامج: رقم شهر التنفيذ.</li>
+      <li>الكمية المنفذة قبل البرنامج أو بعده: الأقل بين رقم شهر التنفيذ ورقم شهر التشوين وأقل رقم في كل شهور نافذة البرنامج، وليس شهر البداية والنهاية فقط.</li>
+      <li>لا يُؤخذ متوسط رقمين أبدًا.</li>
+      <li>تواريخ التنفيذ هي فترة المستخلص المكتوبة أعلاه (أعمال من … إلى …)، لا التواريخ المكتوبة أمام البنود. وتُوزَّع كمية الفترة على أيامها عند الحاجة، كل جزء برقم شهره.</li>
+      <li>التأخير بسبب المقاول بلا عذر: الأقل بين رقم الشهر المخطط ورقم شهر التنفيذ.</li>
+    </ol>
+    <h3>4. التشوين</h3>
+    <ol>
+      <li>الحديد المشوَّن: يُستخدم رقم شهر محضر التشوين المثبت في المستخلص الجاري، أي الشهر الذي خرج فيه الحديد من المخزن وتم استخدامه.</li>
+      <li>داخل البرنامج: رقم شهر التشوين. خارج البرنامج: الأقل.</li>
+      <li>المحضر يغطي فقط ما تكفيه كميته فعلًا من الخرسانة، والزائد على رقم التنفيذ.</li>
+      <li>الأسمنت لا تشوين له: يُحسب على شهر التنفيذ.</li>
+    </ol>
+    <h3>5. المقايسة وزيادة الكميات</h3>
+    <ol>
+      <li>الكمية حتى كمية المقايسة على رقم الأساس.</li>
+      <li>الزيادة حتى 125% من المقايسة: على نفس الأساس، أو على أساس جديد لو قرار مشروعك ينص على ذلك (اختيار في «البند»).</li>
+      <li>ما فوق 125% لا يُحسب ضمن العقد الأساسي.</li>
+    </ol>
+    <h3>6. نسبة الصرف</h3>
+    <ol>
+      <li>الفرق يُحسب على النسبة المصروفة من البند.</li>
+      <li>بنود مصروفة جزئيًا مثل الكهرباء بنسبة 25%: الفرق صفر حتى الصرف الكامل.</li>
+      <li>زيادة نسبة الصرف (90% ← 100% مثلًا): الفرق مرة على النسبة المصروفة، ثم على الزيادة فقط. اكتب الزيادة وحدها في نسبة الصرف.</li>
+    </ol>
+    <h3>7. الوعاء والخصومات</h3>
+    <ol>
+      <li>يُسترد 25% من الدفعة المقدمة من كل مستخلص جاري (الأعمال مع التشوين).</li>
+      <li>وعاء الجهة = رصيد الدفعة المقدمة غير المسترد + رصيد التشوين القائم.</li>
+      <li>يُقارن صافي أعمال الفترة (بدون تشوين) بالوعاء في بداية الفترة، أي وعاء المستخلص السابق. المستخلص الأول: الدفعة المقدمة كاملة.</li>
+      <li>لو الوعاء ≥ صافي الأعمال: لا فروق للمقاول عن المستخلص. وإلا فنصيبه = (صافي الأعمال − الوعاء) ÷ صافي الأعمال.</li>
+      <li>المقارنة بطريقة الوحدة الحسابية: خصم 25% ثم 25% من الباقي، أي 56.25% من الفروق.</li>
+      <li>خصم «فئات الإنفاق» 25% لا سند له في العقود بالعملة المحلية.</li>
+    </ol>
+    <h3>8. مصطلحات</h3>
+    <ul><li><b>محضر تشوين</b>: محضر إثبات توريد الحديد المثبت في المستخلص الجاري.</li><li><b>جاري / فروق</b>: كل مستخلص جاري يقابله مستخلص فروق بنفس رقمه.</li></ul>
+  </div>
+
+  <div class="card noprint">
+    <h2>نسخة احتياطية</h2>
+    <p class="hint">البيانات محفوظة في المتصفح على هذا الجهاز فقط. صدّر نسخة احتفظ بها، أو انقلها لجهاز آخر.</p>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="b-exp">تصدير نسخة</button><button class="btn ghost sm" id="b-imp">استيراد نسخة</button></div>
+    <input type="file" id="b-file" accept=".json,application/json" style="display:none">
+    <p class="hint" style="margin-top:10px" id="b-ver"></p>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-s="s-quick" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12.5" x2="9" y2="12.5"/><line x1="12" y1="12.5" x2="13" y2="12.5"/><line x1="15.5" y1="12.5" x2="16" y2="12.5"/><line x1="8" y1="16.5" x2="9" y2="16.5"/><line x1="12" y1="16.5" x2="16" y2="16.5"/></svg>سريعة</button>
+  <button data-s="s-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><line x1="9" y1="12" x2="16" y2="12"/><line x1="9" y1="16" x2="14" y2="16"/></svg>بند</button>
+  <button data-s="s-lib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>الأرقام</button>
+  <button data-s="s-wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.3"/><path d="M7 6V4h10v2"/></svg>الوعاء</button>
+  <button data-s="s-more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/></svg>السجل والقواعد</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
